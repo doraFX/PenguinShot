@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "Penguin Shot"
+  },
+  "extDesc": {
+    "message": "Cattura schermate nitide a qualsiasi scala e dimensione, blocca stati hover/attivo e seleziona aree o elementi DOM."
+  },
+  "cmdCapture": {
+    "message": "Cattura area visibile"
+  },
+  "cmdFreeze": {
+    "message": "Blocca / riprendi pagina"
+  },
+  "cmdRegion": {
+    "message": "Cattura area selezionata"
+  },
+  "cmdElement": {
+    "message": "Cattura elemento selezionato"
+  },
+  "cmdFullPage": {
+    "message": "Cattura pagina intera"
+  }
+}

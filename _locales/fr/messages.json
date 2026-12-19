@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "Penguin Shot"
+  },
+  "extDesc": {
+    "message": "Capturez des écrans nets à toute échelle, figez les états survol/clic et sélectionnez des zones ou des éléments DOM."
+  },
+  "cmdCapture": {
+    "message": "Capturer la zone visible"
+  },
+  "cmdFreeze": {
+    "message": "Figer / reprendre la page"
+  },
+  "cmdRegion": {
+    "message": "Capturer une zone"
+  },
+  "cmdElement": {
+    "message": "Capturer un élément"
+  },
+  "cmdFullPage": {
+    "message": "Capturer la page entière"
+  }
+}

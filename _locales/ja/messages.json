@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "Penguin Shot"
+  },
+  "extDesc": {
+    "message": "正確なサイズと任意倍率で高精細スクリーンショットを撮影。ホバー状態の固定、範囲選択、要素選択に対応。"
+  },
+  "cmdCapture": {
+    "message": "表示中の画面を撮影"
+  },
+  "cmdFreeze": {
+    "message": "画面を一時停止 / 再開"
+  },
+  "cmdRegion": {
+    "message": "範囲を選択して撮影"
+  },
+  "cmdElement": {
+    "message": "ページ要素を選択して撮影"
+  },
+  "cmdFullPage": {
+    "message": "ページ全体を撮影"
+  }
+}

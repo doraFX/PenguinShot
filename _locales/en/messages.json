@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "Penguin Shot"
+  },
+  "extDesc": {
+    "message": "Capture crisp scaled screenshots at exact sizes, freeze hover/active states, and select regions or DOM elements."
+  },
+  "cmdCapture": {
+    "message": "Capture visible area (keep states)"
+  },
+  "cmdFreeze": {
+    "message": "Freeze / resume current page"
+  },
+  "cmdRegion": {
+    "message": "Capture selected region"
+  },
+  "cmdElement": {
+    "message": "Capture selected DOM element"
+  },
+  "cmdFullPage": {
+    "message": "Capture full page"
+  }
+}

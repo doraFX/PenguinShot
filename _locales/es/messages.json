@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "Penguin Shot"
+  },
+  "extDesc": {
+    "message": "Captura pantallas nítidas a cualquier escala y tamaño, congela estados hover/activo y selecciona regiones o elementos."
+  },
+  "cmdCapture": {
+    "message": "Capturar área visible"
+  },
+  "cmdFreeze": {
+    "message": "Congelar / reanudar página"
+  },
+  "cmdRegion": {
+    "message": "Capturar región seleccionada"
+  },
+  "cmdElement": {
+    "message": "Capturar elemento seleccionado"
+  },
+  "cmdFullPage": {
+    "message": "Capturar página completa"
+  }
+}

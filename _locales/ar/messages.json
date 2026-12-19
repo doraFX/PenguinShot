@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "Penguin Shot"
+  },
+  "extDesc": {
+    "message": "التقط لقطات شاشة واضحة بأي مقياس وحجم دقيق، مع تجميد حالات التحويم والنقر وتحديد المناطق أو العناصر."
+  },
+  "cmdCapture": {
+    "message": "التقاط المنطقة المرئية"
+  },
+  "cmdFreeze": {
+    "message": "تجميد / استئناف الصفحة"
+  },
+  "cmdRegion": {
+    "message": "التقاط منطقة محددة"
+  },
+  "cmdElement": {
+    "message": "التقاط عنصر محدد"
+  },
+  "cmdFullPage": {
+    "message": "التقاط الصفحة كاملة"
+  }
+}

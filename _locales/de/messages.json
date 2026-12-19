@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "Penguin Shot"
+  },
+  "extDesc": {
+    "message": "Scharfe Screenshots in exakter Größe und beliebiger Skalierung. Hover-Zustände fixieren, Bereiche oder Elemente wählen."
+  },
+  "cmdCapture": {
+    "message": "Sichtbaren Bereich aufnehmen"
+  },
+  "cmdFreeze": {
+    "message": "Seite fixieren / lösen"
+  },
+  "cmdRegion": {
+    "message": "Bereich auswählen"
+  },
+  "cmdElement": {
+    "message": "Element auswählen"
+  },
+  "cmdFullPage": {
+    "message": "Ganze Seite aufnehmen"
+  }
+}

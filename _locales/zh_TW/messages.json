@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "企鵝截圖"
+  },
+  "extDesc": {
+    "message": "精確控制畫面尺寸與任意倍率截圖，支援凍結畫面保留懸停與按下狀態，支援框選區域與元素截圖。"
+  },
+  "cmdCapture": {
+    "message": "擷取目前畫面（自動保留狀態）"
+  },
+  "cmdFreeze": {
+    "message": "凍結 / 恢復目前畫面"
+  },
+  "cmdRegion": {
+    "message": "框選區域截圖"
+  },
+  "cmdElement": {
+    "message": "選取頁面元素截圖"
+  },
+  "cmdFullPage": {
+    "message": "擷取完整頁面（長圖）"
+  }
+}

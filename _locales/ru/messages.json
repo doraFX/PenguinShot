@@ -1,0 +1,23 @@
+{
+  "extName": {
+    "message": "Penguin Shot"
+  },
+  "extDesc": {
+    "message": "Чёткие скриншоты точного размера и любого масштаба. Фиксация hover/active, выбор области и элементов DOM."
+  },
+  "cmdCapture": {
+    "message": "Снять видимую область"
+  },
+  "cmdFreeze": {
+    "message": "Заморозить / разморозить"
+  },
+  "cmdRegion": {
+    "message": "Снять область"
+  },
+  "cmdElement": {
+    "message": "Снять элемент"
+  },
+  "cmdFullPage": {
+    "message": "Снять всю страницу"
+  }
+}

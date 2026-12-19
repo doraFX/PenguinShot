@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>企鹅截图</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <main class="main">
+      <header class="header">
+        <div class="brand">
+          <img src="icons/logo.webp" alt="" class="logo" />
+          <span class="title" data-i18n="appName">企鹅截图</span>
+        </div>
+        <div class="header-right">
+          <span id="currentSize" class="current-size">--×--</span>
+          <button
+            id="historyTrigger"
+            type="button"
+            class="icon-btn"
+            data-i18n-aria="historyAria"
+            aria-label="历史截图"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="historyPopover"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15.5 14" />
+            </svg>
+          </button>
+          <button
+            id="settingsTrigger"
+            type="button"
+            class="icon-btn"
+            data-i18n-aria="settingsAria"
+            aria-label="设置"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="settingsPopover"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+              <circle cx="9" cy="6" r="2" fill="currentColor" />
+              <circle cx="15" cy="12" r="2" fill="currentColor" />
+              <circle cx="10" cy="18" r="2" fill="currentColor" />
+            </svg>
+            <span id="attachDot" class="status-dot" hidden></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="group">
+        <div class="group-head">
+          <div class="label-with-help">
+            <span class="label" data-i18n="sizeLabel">画面尺寸</span>
+            <span class="help-wrap">
+              <button type="button" class="help-btn" aria-describedby="helpSizeTip" data-i18n-aria="sizeLabel" aria-label="画面尺寸">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.6-2.4 2.1-2.4 3.4" />
+                  <circle cx="12" cy="17" r="0.6" fill="currentColor" />
+                </svg>
+              </button>
+              <span id="helpSizeTip" class="help-tip" role="tooltip" data-i18n="helpSize">你要截出来的网页大小。比如 1920×1080 是常见电脑全屏，iPhone 是手机竖屏。</span>
+            </span>
+          </div>
+          <span id="sizeHint" class="meta"></span>
+        </div>
+        <div class="size-row">
+          <button
+            id="sizeTrigger"
+            type="button"
+            class="size-trigger"
+            data-i18n-aria="sizeTriggerAria"
+            aria-label="选择画面尺寸"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="sizePopover"
+          >
+            <span id="sizeValue" class="size-value">1920 × 1080</span>
+            <span id="sizeBadge" class="size-badge">16:9</span>
+            <svg class="chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7 9.5 5 5 5-5" />
+            </svg>
+          </button>
+          <button id="resizeBtn" type="button" class="btn-secondary" data-i18n="resizeWindow">调整窗口</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-head">
+          <div class="label-with-help">
+            <span class="label" data-i18n="scaleLabel">截图倍率</span>
+            <span class="help-wrap">
+              <button type="button" class="help-btn" aria-describedby="helpScaleTip" data-i18n-aria="scaleLabel" aria-label="截图倍率">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M9.6 9.4a2.5 2.5 0 0 1 4.8.9c0 1.6-2.4 2.1-2.4 3.4" />
+                  <circle cx="12" cy="17" r="0.6" fill="currentColor" />
+                </svg>
+              </button>
+              <span id="helpScaleTip" class="help-tip" role="tooltip" data-i18n="helpScale">决定图片清晰度。2× 会把长宽各放大一倍（像素变 4 倍），文字和图标更锐利。</span>
+            </span>
+          </div>
+          <span id="outputPreview" class="meta">3840 × 2160</span>
+        </div>
+        <div id="scaleSegment" class="segment" role="radiogroup" data-i18n-aria="scaleGroupAria" aria-label="截图倍率"></div>
+      </div>
+
+      <div class="actions">
+        <div id="captureSplit" class="split-btn">
+          <button id="captureBtn" type="button" class="btn-primary split-main">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+            <span id="captureLabel">截图</span>
+          </button>
+          <span class="split-sep" aria-hidden="true"></span>
+          <button
+            id="captureMenuTrigger"
+            type="button"
+            class="btn-primary split-caret"
+            data-i18n-aria="captureMoreAria"
+            aria-label="更多截图方式"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="capturePopover"
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7 14.5 5-5 5 5" />
+            </svg>
+          </button>
+        </div>
+        <button id="freezeBtn" type="button" class="btn-freeze" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="2" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="22" y2="12" />
+            <path d="m20 16-4-4 4-4" />
+            <path d="m4 8 4 4-4 4" />
+            <path d="m16 4-4 4-4-4" />
+            <path d="m8 20 4-4 4 4" />
+          </svg>
+          <span id="freezeLabel">冻结</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Inline status bar (expands cleanly below actions) -->
+    <div id="statusToast" class="status-toast" role="status" aria-live="polite" hidden>
+      <span id="statusText"></span>
+    </div>
+
+    <!-- Shared backdrop for popovers -->
+    <div id="backdrop" class="backdrop" hidden></div>
+
+    <!-- Floating Popover: Size & Presets -->
+    <section
+      id="sizePopover"
+      class="popover popover-size"
+      role="dialog"
+      aria-modal="true"
+      data-i18n-aria="sizeTriggerAria"
+      aria-label="选择画面尺寸"
+      hidden
+    >
+      <div class="popover-head">
+        <span class="popover-title" data-i18n="sizePopoverTitle">画面尺寸</span>
+        <button type="button" class="icon-btn icon-btn-sm" data-close-popover data-i18n-aria="closeAria" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="custom-size-row">
+        <div class="input-wrap">
+          <input id="widthInput" type="number" inputmode="numeric" min="100" max="7680" step="1" data-i18n-aria="widthAria" aria-label="宽度" />
+          <span class="unit">W</span>
+        </div>
+        <button id="swapBtn" type="button" class="icon-btn icon-btn-sm" data-i18n-aria="swapAria" aria-label="互换宽高">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m16 3 4 4-4 4" />
+            <path d="M20 7H4" />
+            <path d="m8 21-4-4 4-4" />
+            <path d="M4 17h16" />
+          </svg>
+        </button>
+        <div class="input-wrap">
+          <input id="heightInput" type="number" inputmode="numeric" min="100" max="7680" step="1" data-i18n-aria="heightAria" aria-label="高度" />
+          <span class="unit">H</span>
+        </div>
+      </div>
+
+      <div id="presetTabs" class="segment segment-sm" role="tablist" data-i18n-aria="presetCategoryAria" aria-label="预设分类"></div>
+      <div id="presetGrid" class="preset-grid"></div>
+
+      <form id="savePresetForm" class="save-preset-row" novalidate hidden>
+        <div class="input-wrap">
+          <input id="presetNameInput" type="text" maxlength="20" data-i18n-aria="presetNameAria" aria-label="预设名称" />
+        </div>
+        <button type="submit" class="btn-primary btn-xs" data-i18n="save">保存</button>
+        <button id="cancelSavePresetBtn" type="button" class="icon-btn icon-btn-sm" data-i18n-aria="cancelSaveAria" aria-label="取消保存">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </form>
+
+      <div class="popover-footer">
+        <button id="savePresetTrigger" type="button" class="btn-quiet">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
+          <span data-i18n="savePreset">存为预设</span>
+        </button>
+        <div class="popover-footer-actions">
+          <button id="popoverResizeBtn" type="button" class="btn-secondary btn-xs" data-i18n="resizeWindow">调整窗口</button>
+          <button id="popoverCaptureBtn" type="button" class="btn-primary btn-xs">
+            <span id="popoverCaptureLabel">截图</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Floating Popover: Capture Modes -->
+    <section
+      id="capturePopover"
+      class="popover popover-capture"
+      role="menu"
+      data-i18n-aria="captureMoreAria"
+      aria-label="更多截图方式"
+      hidden
+    >
+      <button id="modeViewportBtn" type="button" class="mode-item" role="menuitem">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="14" rx="2" />
+          <path d="M8 20h8" />
+        </svg>
+        <span data-i18n="modeViewport">截取当前画面</span>
+        <kbd data-shortcut-key="S">Alt+Shift+S</kbd>
+      </button>
+      <button id="modeFullPageBtn" type="button" class="mode-item" role="menuitem">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="2" width="14" height="20" rx="2" />
+          <path d="M9 7h6M9 12h6M9 17h4" />
+        </svg>
+        <span data-i18n="modeFullPage">截取完整页面</span>
+      </button>
+      <button id="modeRegionBtn" type="button" class="mode-item" role="menuitem">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 2v4M2 6h4M18 2v4M22 6h-4M6 22v-4M2 18h4M18 22v-4M22 18h-4" />
+          <rect x="6" y="6" width="12" height="12" rx="1" stroke-dasharray="2.5 2" />
+        </svg>
+        <span data-i18n="modeRegion">框选区域</span>
+        <kbd data-shortcut-key="R">Alt+Shift+R</kbd>
+      </button>
+      <button id="modeElementBtn" type="button" class="mode-item" role="menuitem">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 9V6a2 2 0 0 1 2-2h3" />
+          <path d="M20 9V6a2 2 0 0 0-2-2h-3" />
+          <path d="M4 15v3a2 2 0 0 0 2 2h3" />
+          <path d="m14 14 6 2.5-2.5 1-1 2.5Z" />
+        </svg>
+        <span data-i18n="modeElement">选择页面元素</span>
+        <kbd data-shortcut-key="E">Alt+Shift+E</kbd>
+      </button>
+    </section>
+
+    <!-- Floating Popover: Custom Scale -->
+    <section
+      id="scalePopover"
+      class="popover popover-scale"
+      role="dialog"
+      aria-modal="true"
+      data-i18n-aria="customScaleTitle"
+      aria-label="自定义倍率"
+      hidden
+    >
+      <div class="popover-head">
+        <span class="popover-title" data-i18n="customScaleTitle">自定义倍率</span>
+        <span class="popover-hint">0.1 – 16</span>
+      </div>
+      <form id="scaleForm" class="custom-scale-row" novalidate>
+        <div class="input-wrap">
+          <input id="scaleInput" type="number" inputmode="decimal" min="0.1" max="16" step="any" data-i18n-aria="scaleInputAria" aria-label="倍率数值" />
+          <span class="unit">×</span>
+        </div>
+        <button type="submit" class="btn-primary btn-sm" data-i18n="apply">应用</button>
+      </form>
+    </section>
+
+    <!-- Floating Popover: History -->
+    <section
+      id="historyPopover"
+      class="popover popover-history"
+      role="dialog"
+      aria-modal="true"
+      data-i18n-aria="historyTitle"
+      aria-label="历史截图"
+      hidden
+    >
+      <div class="popover-head history-head">
+        <span class="popover-title" data-i18n="historyTitle">历史截图</span>
+        <div class="history-head-actions">
+          <button id="clearHistoryBtn" type="button" class="btn-quiet btn-clear" data-i18n="historyClear" hidden>清空</button>
+          <button type="button" class="icon-btn icon-btn-sm" data-close-popover data-i18n-aria="closeAria" aria-label="关闭">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+    <!-- Floating Popover: Settings -->
+    <section
+      id="settingsPopover"
+      class="popover popover-settings"
+      role="dialog"
+      aria-modal="true"
+      data-i18n-aria="settingsAria"
+      aria-label="设置"
+      hidden
+    >
+      <div class="menu-list">
+        <label class="menu-row">
+          <div class="menu-copy">
+            <span data-i18n="optLockStates">保持悬停与按下状态</span>
+            <small data-i18n="optLockStatesHint">截图时留住按钮高亮和浮层</small>
+          </div>
+          <input id="lockStatesInput" type="checkbox" role="switch" class="switch" />
+        </label>
+
+        <label class="menu-row">
+          <div class="menu-copy">
+            <span data-i18n="optEnforceSize">严格按目标尺寸输出</span>
+            <small data-i18n="optEnforceSizeHint">避免顶部提示条裁掉画面高度</small>
+          </div>
+          <input id="enforceViewportInput" type="checkbox" role="switch" class="switch" />
+        </label>
+
+        <label class="menu-row">
+          <div class="menu-copy">
+            <span data-i18n="optKeepReady">常驻防抖动</span>
+            <small id="attachHint">保持就绪，快捷键不弹提示条</small>
+          </div>
+          <input id="keepAttachedInput" type="checkbox" role="switch" class="switch" />
+        </label>
+
+        <button
+          id="langTrigger"
+          type="button"
+          class="menu-action"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="langPopover"
+        >
+          <div class="menu-copy">
+            <span data-i18n="optLanguage">语言</span>
+            <small id="langValue">跟随系统（简体中文）</small>
+          </div>
+          <svg class="chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 6 6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="menu-divider"></div>
+
+      <button id="shortcutsLink" type="button" class="menu-action">
+        <div class="menu-copy">
+          <span data-i18n="optShortcuts">快捷键</span>
+          <small>Alt+Shift+S / Alt+Shift+F</small>
+        </div>
+        <svg class="chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </button>
+
+      <div class="menu-divider"></div>
+
+      <div class="settings-footer">
+        <span id="copyrightText">© 2026 DoraFX</span>
+        <span id="versionText">v1.0.0</span>
+      </div>
+    </section>
+
+    <!-- Nested Secondary Popover: Language Picker -->
+    <div id="subBackdrop" class="sub-backdrop" hidden></div>
+    <section
+      id="langPopover"
+      class="popover popover-lang"
+      role="dialog"
+      aria-modal="true"
+      data-i18n-aria="langPopoverTitle"
+      aria-label="选择语言"
+      hidden
+    >
+      <div class="popover-head lang-head">
+        <span class="popover-title" data-i18n="langPopoverTitle">选择语言</span>
+        <button id="closeLangPopover" type="button" class="icon-btn icon-btn-sm" data-i18n-aria="closeAria" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="langList" class="lang-list" role="listbox" data-i18n-aria="langPopoverTitle" aria-label="选择语言"></div>
+    </section>
+
+    <!-- Nested Secondary Popover: History Image Preview -->
+    <section
+      id="previewPopover"
+      class="popover popover-preview"
+      role="dialog"
+      aria-modal="true"
+      data-i18n-aria="historyPreviewAria"
+      aria-label="预览截图"
+      hidden
+    >
+      <div class="popover-head preview-head">
+        <span id="previewTitle" class="popover-title preview-title"></span>
+        <button id="closePreviewPopover" type="button" class="icon-btn icon-btn-sm" data-i18n-aria="closeAria" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="previewStage" class="preview-stage">
+        <img id="previewImg" class="preview-img" alt="" />
+      </div>
+      <div class="preview-footer">
+        <span id="previewMeta" class="preview-meta"></span>
+        <div class="preview-actions">
+          <button id="previewShowBtn" type="button" class="btn-secondary btn-xs" data-i18n="previewShowFolder">打开位置</button>
+          <button id="previewOpenBtn" type="button" class="btn-primary btn-xs" data-i18n="previewOpenFile">打开原图</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
