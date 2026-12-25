@@ -1,22 +1,22 @@
 (() => {
-  if (window.__penguinShotContent && window.__penguinShotContent.version === 4) {
+  if (window.__penguinShotContent && window.__penguinShotContent.version === 5) {
     return;
   }
 
   const PSEUDO_STATES = ['hover', 'active', 'focus', 'focus-visible', 'focus-within'];
   const BLOCKED_EVENTS = [
-    'mouseleave',
-    'mouseout',
-    'pointerleave',
-    'pointerout',
-    'pointercancel',
-    'mouseup',
-    'pointerup',
-    'mousemove',
-    'pointermove',
-    'blur',
-    'focusout'
+    'click', 'dblclick', 'auxclick', 'contextmenu', 'mousedown', 'mouseup',
+    'mousemove', 'mouseenter', 'mouseleave', 'mouseover', 'mouseout',
+    'pointerdown', 'pointerup', 'pointermove', 'pointerrawupdate', 'pointerenter',
+    'pointerleave', 'pointerover', 'pointerout', 'pointercancel',
+    'touchstart', 'touchmove', 'touchend', 'touchcancel', 'wheel', 'scroll', 'scrollend',
+    'keydown', 'keyup', 'keypress', 'beforeinput', 'input', 'change', 'submit',
+    'reset', 'paste', 'cut', 'copy', 'dragstart', 'drag', 'dragenter', 'dragover',
+    'dragleave', 'dragend', 'drop', 'selectstart', 'focus', 'focusin', 'focusout', 'blur'
   ];
+  const NATIVE_SCROLL = new Set(['wheel', 'touchstart', 'touchmove', 'touchend', 'touchcancel']);
+  const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    'PageUp', 'PageDown', 'Home', 'End', ' ']);
 
   const STYLE_ID = '__ps-freeze-style__';
   const BADGE_ID = '__ps-freeze-badge__';
@@ -26,32 +26,38 @@
 
   let frozen = false;
   let pausedAnimations = [];
-  let pausedVideos = [];
+  let pausedMedia = [];
+  let pausedSvg = [];
   let toastTimer = null;
   let pickerCleanup = null;
 
+  // Registered at document_start so even capture listeners on window run after us.
+  // The picker normally uses window listeners. Route them directly while frozen
+  // so the page never needs to receive the original pointer or keyboard event.
+  let pickerHandlers = null;
+  let cropperRoot = null;
+
   function blockEvent(e) {
-    if (!frozen || pickerCleanup) return;
-    // Allow keyboard shortcuts to pass through cleanly
-    if (e.type.startsWith('key')) return;
-    // Don't block our own overlays
-    if (e.target && e.target.closest && e.target.closest('[data-ps-overlay]')) return;
+    if (!frozen) return;
+    // Only the picker needs a non-passive wheel listener. Keep normal browsing
+    // off the blocking wheel path, including when the extension is idle.
+    if (e.type === 'wheel' && pickerHandlers?.has('wheel')) return;
+    if (cropperRoot && e.composedPath().includes(cropperRoot)) return;
+    const handler = pickerHandlers?.get(e.type);
     e.stopImmediatePropagation();
-    if (e.cancelable && (e.type === 'pointerleave' || e.type === 'mouseleave' || e.type === 'blur')) {
-      e.preventDefault();
-    }
+    if (handler) handler(e);
+    if (!e.cancelable || NATIVE_SCROLL.has(e.type)) return;
+    // Preserve browser and extension shortcuts after isolating page listeners.
+    if (e.type.startsWith('key') && (e.ctrlKey || e.metaKey || e.altKey)) return;
+    if (e.type === 'keydown' && SCROLL_KEYS.has(e.key) && !e.defaultPrevented &&
+        (e.target === document.body || e.target === document.documentElement)) return;
+    e.preventDefault();
   }
 
-  function addEventBlockers() {
-    for (const type of BLOCKED_EVENTS) {
-      window.addEventListener(type, blockEvent, true);
-    }
-  }
-
-  function removeEventBlockers() {
-    for (const type of BLOCKED_EVENTS) {
-      window.removeEventListener(type, blockEvent, true);
-    }
+  for (const type of BLOCKED_EVENTS) {
+    window.addEventListener(type, blockEvent, {
+      capture: true, passive: type === 'wheel' || type.startsWith('touch')
+    });
   }
 
   function ensureBadge() {
@@ -196,16 +202,15 @@
     // 1. Snapshot exact pseudo-states BEFORE any debugger infobar shifts the cursor
     const targets = collectPseudoStates();
 
-    // 2. Block leave/blur/mouseup events so JS hover menus & active states survive
+    // 2. Activate the early capture listeners before touching the DOM.
     frozen = true;
-    addEventBlockers();
 
     // 3. Pause running CSS/Web animations at their exact current frame
     pausedAnimations = [];
     try {
       for (const anim of document.getAnimations({ subtree: true })) {
         if (anim.playState === 'running') {
-          anim.pause();
+          try { anim.pause(); } catch { continue; }
           pausedAnimations.push(anim);
         }
       }
@@ -222,17 +227,28 @@
           animation-play-state: paused !important;
           caret-color: transparent !important;
         }
+        html:not(:has(> #__ps-picker__)) :is(iframe, embed, object) {
+          pointer-events: none !important;
+        }
       `;
       document.documentElement.appendChild(style);
     }
 
-    // 5. Pause playing videos
-    pausedVideos = [];
-    for (const video of document.querySelectorAll('video')) {
+    // SVG SMIL timelines are independent of document.getAnimations().
+    for (const svg of document.querySelectorAll('svg')) {
+      if (!svg.ownerSVGElement && svg.animationsPaused && !svg.animationsPaused()) {
+        svg.pauseAnimations();
+        pausedSvg.push(svg);
+      }
+    }
+
+    // 5. Resume only media that was playing before the freeze
+    pausedMedia = [];
+    for (const video of document.querySelectorAll('video, audio')) {
       if (!video.paused && !video.ended) {
         try {
           video.pause();
-          pausedVideos.push(video);
+          pausedMedia.push(video);
         } catch {
           // Ignore
         }
@@ -263,7 +279,6 @@
     }
 
     frozen = false;
-    removeEventBlockers();
 
     const style = document.getElementById(STYLE_ID);
     if (style) style.remove();
@@ -279,14 +294,19 @@
     }
     pausedAnimations = [];
 
-    for (const video of pausedVideos) {
+    for (const svg of pausedSvg) {
+      try { svg.unpauseAnimations(); } catch { /* removed during capture */ }
+    }
+    pausedSvg = [];
+
+    for (const video of pausedMedia) {
       try {
         video.play().catch(() => {});
       } catch {
         // Ignore
       }
     }
-    pausedVideos = [];
+    pausedMedia = [];
 
     clearPseudoTags();
 
@@ -487,6 +507,8 @@
     if (pickerCleanup) {
       const fn = pickerCleanup;
       pickerCleanup = null;
+      pickerHandlers = null;
+      cropperRoot = null;
       fn();
     }
     const existing = document.getElementById(PICKER_ID);
@@ -605,7 +627,10 @@
     }
 
     const listeners = [];
+    pickerHandlers = new Map();
     const on = (target, type, fn, opts = true) => {
+      if (opts === true) opts = { capture: true };
+      if (target === window) pickerHandlers.set(type, fn);
       target.addEventListener(type, fn, opts);
       listeners.push(() => target.removeEventListener(type, fn, opts));
     };
@@ -805,9 +830,9 @@
       on(window, 'mousemove', onHover, true);
 
       on(window, 'wheel', (e) => {
-        if (!currentEl) return;
         e.preventDefault();
         e.stopImmediatePropagation();
+        if (!currentEl) return;
         stepElement(e.deltaY < 0 ? 1 : -1);
       }, { capture: true, passive: false });
 
@@ -870,6 +895,7 @@
     document.documentElement.style.overflow = 'hidden';
 
     const root = document.createElement('div');
+    cropperRoot = root;
     root.id = PICKER_ID;
     root.setAttribute('data-ps-overlay', '1');
     Object.assign(root.style, {
@@ -1284,7 +1310,10 @@
     }
 
     const listeners = [];
+    pickerHandlers = new Map();
     const on = (target, type, fn, opts) => {
+      if (opts === true) opts = { capture: true };
+      if (target === window) pickerHandlers.set(type, fn);
       target.addEventListener(type, fn, opts);
       listeners.push(() => target.removeEventListener(type, fn, opts));
     };
@@ -1414,7 +1443,7 @@
   }
 
   window.__penguinShotContent = {
-    version: 4,
+    version: 5,
     rememberPosition, restorePosition: () => restorePosition?.(),
     beginScroll, endScroll, scrollSlice, scrollInfo: () => session.info(),
     freeze,

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "default_locale": "zh_CN",
   "name": "__MSG_extName__",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "__MSG_extDesc__",
   "permissions": [
     "activeTab",
@@ -16,6 +16,11 @@
   "host_permissions": [
     "<all_urls>"
   ],
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*", "file:///*"],
+    "js": ["content.js"],
+    "run_at": "document_start"
+  }],
   "background": {
     "service_worker": "background.js",
     "type": "module"

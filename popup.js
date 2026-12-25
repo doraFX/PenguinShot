@@ -111,7 +111,7 @@ function applyStaticI18n() {
     node.setAttribute('aria-label', tr(node.dataset.i18nAria));
   }
   el.copyrightText.textContent = tr('copyright', { year: COPYRIGHT_YEAR, holder: COPYRIGHT_HOLDER });
-  const version = chrome.runtime.getManifest?.().version || '1.0.0';
+  const version = chrome.runtime.getManifest?.().version || '1.0.1';
   el.versionText.textContent = `v${version}`;
   el.captureLabel.textContent = tr(state.capturing ? 'capturing' : 'capture');
   el.popoverCaptureLabel.textContent = tr(state.capturing ? 'capturing' : 'capture');

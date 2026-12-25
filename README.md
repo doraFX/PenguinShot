@@ -3,7 +3,7 @@
 
 Chrome 扩展，用于按指定视口和倍率截取网页。支持滚动框选、整页长图、元素截图和冻结悬停状态。
 
-[下载 v1.0.0 ZIP](https://github.com/doraFX/PenguinShot/raw/main/dist/PenguinShot-1.0.0.zip) · [English](README.en.md) · [隐私与权限](PRIVACY.md) · [更新记录](CHANGELOG.md)
+[下载 v1.0.1 ZIP](https://github.com/doraFX/PenguinShot/raw/main/dist/PenguinShot-1.0.1.zip) · [English](README.en.md) · [隐私与权限](PRIVACY.md) · [更新记录](CHANGELOG.md)
 
 ## 安装
 

@@ -2,7 +2,7 @@
 
 A Manifest V3 extension for Chrome. Capture the viewport, an element, a scrolling selection or a full page. Set a custom viewport and scale, or freeze a hover menu before taking a shot.
 
-[简体中文](README.md) · [Download v1.0.0](https://github.com/doraFX/PenguinShot/raw/main/dist/PenguinShot-1.0.0.zip)
+[简体中文](README.md) · [Download v1.0.1](https://github.com/doraFX/PenguinShot/raw/main/dist/PenguinShot-1.0.1.zip)
 
 ## Install
 
